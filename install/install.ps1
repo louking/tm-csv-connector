@@ -27,13 +27,13 @@ foreach ($client in 'tm-reader', 'barcode-scanner', 'trident-reader') {
 
 # Releases before 1.9.2 uploaded leaderboards with rsync from an overlay compose file (#174).
 # Extracting the zip doesn't delete it, so remove it here. Its SSH key, if any, is left for the
-# operator to delete after revoking it on the server.
+# operator to delete; the key is already revoked on the server.
 if (Test-Path './docker-compose-crond.yml') {
     Write-Host "Removing docker-compose-crond.yml, which is no longer used..."
     Remove-Item './docker-compose-crond.yml' -Force
 }
 if (Test-Path './.ssh') {
-    Write-Warning "The .ssh folder was used only for the old leaderboard upload. Delete it once its key is revoked on the server."
+    Write-Warning "The .ssh folder was used only for the old leaderboard upload. Its key is revoked on the server, so delete the folder."
 }
 
 ./publish-utilities
