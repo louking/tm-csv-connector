@@ -1,3 +1,2 @@
-# sync leaderboards to web server
-# * * * * *              rsync -e ssh /leaderboards/* $RSYNC_DEST_USER@$RSYNC_DEST_HOST:$RSYNC_DEST_PATH
-# * * * * * ( sleep 30 ; rsync -e ssh /leaderboards/* $RSYNC_DEST_USER@$RSYNC_DEST_HOST:$RSYNC_DEST_PATH )
+# nightly database backup, to <BACKUP_FOLDER_HOST>/tmsim on the host
+40 01 * * * mariadb-dump --skip-ssl -h db -u root -p"$(cat /run/secrets/db-password)" ${APP_DATABASE} | gzip > /backup/${APP_DATABASE}-$(date +%Y-%m-%d).sql.gz

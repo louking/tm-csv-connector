@@ -109,8 +109,7 @@ App Installation
           [Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "N"):
 
   * enter directory names for the output csv file, and for the logging files (full path)
-  * enter the host path for rsync source (local directory that contains leaderboard html files to sync)
-  * enter rsync destination host, user, and path (for optional leaderboard sync to a web server; press Enter to skip if not using this feature)
+  * enter the host path for database backups (the nightly backup is written to its ``tmsim`` subfolder)
   * enter passwords for root and app database users -- accepting the defaults are fine
 
   .. note:: you can see the values of these later by navigating to ``config/db`` in the installation directory
@@ -389,6 +388,14 @@ enabled. Don't back up during a race.
         docker compose exec db sh -c 'MYSQL_PWD=$(cat /run/secrets/db-password) mysql -uroot tm-csv-connector < /tmp/tmtility-backup.sql'
         docker compose restart app
 
+The app also backs up the database every night at 01:40, to a dated
+``tm-csv-connector-YYYY-MM-DD.sql.gz`` file in the ``tmsim`` subfolder of the backup folder given at
+install. To restore one, unzip it (e.g., with 7-Zip), rename it to ``tmtility-backup.sql``, and
+restore it as above. Old backups aren't deleted. The schedule is in ``config/cronjobs``, which a
+fresh install creates. An install upgraded from a release before 1.9.2 keeps its own
+``config/cronjobs``, which may not have the backup; compare it with ``config/cronjobs.example``,
+then run ``docker compose restart crond`` after any change.
+
 
 Moving to a New Laptop
 -------------------------
@@ -487,6 +494,77 @@ Recommended settings, beyond the folder types above:
 .. note::
     Both laptops must be on the same local network (same venue WiFi, hotspot, or switch)
     for Local Discovery to find each other.
+
+.. _leaderboards to website:
+
+Leaderboards on the Website
+---------------------------
+RaceDay Scoring can write leaderboard HTML files during a race. Syncthing copies them from the
+RaceDay Scoring laptop to the club's web server, which shows them on the website. This doesn't
+involve **tmtility** or the timing laptop.
+
+The web server runs its own Syncthing, which accepts only HTML files, and only from devices it has
+been told about. Setting up the server side is described in wordpress-docker's
+`docs/leaderboards-syncthing.md
+<https://github.com/louking/wordpress-docker/blob/main/docs/leaderboards-syncthing.md>`_. Whoever
+runs the server needs the RaceDay Scoring laptop's device ID (**Actions > Show ID** in Syncthing),
+and gives you the server's device ID and address.
+
+On the **RaceDay Scoring** laptop:
+
+#. in Syncthing, **Add Remote Device**:
+
+   * Device ID: the server's device ID
+   * Advanced > Addresses: ``tcp://SERVER-ADDRESS:22000``, where SERVER-ADDRESS is the address
+     you were given
+   * Sharing: leave **Introducer** and **Auto Accept** off
+
+   The static address is all the laptop needs to reach the server. Global Discovery and Relaying
+   don't affect this connection, so the settings recommended above are fine either way.
+
+#. create a folder for the leaderboards (e.g., ``C:\leaderboards``), then **Add Folder** in
+   Syncthing:
+
+   * Folder Path: the folder you created
+   * Sharing: the server only
+   * Advanced > Folder Type: **Send Only**
+   * leave the Encryption Password on the Sharing tab empty (see below)
+
+#. in RaceDay Scoring, for each leaderboard report, open **Reports > [report] Auto-Save Settings >
+   Auto-Save to File > HTML**:
+
+   * File Path: a file in the folder above
+   * check **Enable HTML Scroll**
+   * set **Auto-Save Every**, **Scroll Speed**, **Font Size**, etc. as desired
+
+#. check: when RaceDay Scoring writes a leaderboard, it should appear on the website within about
+   15 seconds. RaceDay Scoring rewrites each leaderboard at its **Auto-Save Every** interval; when
+   nothing has changed, Syncthing sends only a small update.
+
+Things that can go wrong:
+
+    :Encryption Password:
+        leave it empty on the folder's Sharing tab, on both the laptop and the server. A browser can
+        autofill a saved Syncthing GUI password there, and then the folder fails with "remote expects
+        to exchange plain data, but local data is encrypted". Clear the field to fix it.
+
+    :Server folder path:
+        on the server, the folder must be accepted with the path inside the Syncthing container,
+        ``/var/syncthing/leaderboards``, not the server's own path. Syncthing can't change a folder's
+        path afterwards, so a wrong path means removing the folder on the server and adding it again.
+
+    :Locally Changed Items:
+        files already in the server's folder that the laptop doesn't have show as Locally Changed
+        Items on the server. That's expected. If a file on the server differs from one the laptop
+        sends, the server keeps its copy as a ``*.sync-conflict-*.html`` file.
+
+    :Deleted files:
+        deleting a leaderboard file on the laptop deletes it from the website too.
+
+.. note::
+    The RaceDay Scoring laptop needs internet access for this, e.g., through the race-day hotspot.
+    Results still reach RaceDay Scoring without it; only the website's leaderboards stop updating.
+    Syncthing catches up when the connection comes back.
 
 .. _set up RDS:
 

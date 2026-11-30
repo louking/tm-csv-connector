@@ -17,9 +17,6 @@ services:
     environment:
       - TZ=${TZ}
       - APP_DATABASE=tm-csv-connector
-      - RSYNC_DEST_USER=${RSYNC_DEST_USER}
-      - RSYNC_DEST_HOST=${RSYNC_DEST_HOST}
-      - RSYNC_DEST_PATH=${RSYNC_DEST_PATH}
     command: ["crond", "-f", "-d", "8"]
 
   db:

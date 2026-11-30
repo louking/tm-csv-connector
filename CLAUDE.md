@@ -36,6 +36,8 @@ For simulation mode on the production sim server (no dev bind-mount):
 docker compose -f docker-compose.yml -f docker-compose-sim.yml up
 ```
 
+**`crond`:** the service in `docker-compose.yml` runs the jobs in `config/cronjobs`, which `initialize-config.ps1` copies from `config/cronjobs.example` only on a fresh install. The example holds the nightly backup: a `mariadb-dump` (no `--databases`, gzipped) at 01:40 to `${BACKUP_FOLDER_HOST}/tmsim` on the host. Installs from before 1.9.2 have no backup in their own `config/cronjobs` unless it was added by hand (as on the race laptops). After editing `config/cronjobs`, run `docker compose restart crond` so it's read. **Leaderboards don't go through tmtility:** RaceDay Scoring writes them to a Syncthing folder on its own laptop, which syncs to a `syncthing` service in wordpress-docker (louking/wordpress-docker#4; setup in that repo's `docs/leaderboards-syncthing.md`, laptop side in the admin guide's *Leaderboards on the Website*). Releases before 1.9.2 had an unused rsync-over-SSH upload instead (#113, removed in #174): a `docker-compose-crond.yml` overlay, `RSYNC_*` install prompts, and an SSH key in the install's `.ssh/`. `install.ps1` deletes a leftover overlay file and warns if `.ssh/` is still there, since that key should be revoked on the server and the folder deleted by hand.
+
 **Database migrations** (run inside the app container):
 
 ```bash

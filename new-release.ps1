@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $devEnvContent = Get-Content .env
 $distEnvContent = $devEnvContent | ForEach-Object {
     if ($_ -match '^COMPOSE_FILE=') { 'COMPOSE_FILE=docker-compose.yml' }
-    elseif ($_ -match '^(OUTPUT_DIR|LOGGING_DIR|RSYNC_DEST_PATH|RSYNC_DEST_USER)=') { "$($matches[1])=" }
+    elseif ($_ -match '^(OUTPUT_DIR|LOGGING_DIR)=') { "$($matches[1])=" }
     elseif ($_ -match '^JS_COMMON_HOST=') { 'JS_COMMON_HOST=./js' }
     elseif ($_ -match '^(\w+_HOST)=') { "$($matches[1])=" }
     else { $_ }
@@ -86,7 +86,7 @@ try {
     $distEnvContent | Set-Content .env -Encoding ASCII
     Compress-Archive -Path install/* -DestinationPath dist/tm-csv-connector.zip -Force
     Compress-Archive -Path dist-stage/* -Update -DestinationPath dist/tm-csv-connector.zip
-    Compress-Archive -Path ./.env, ./docker-compose.yml, ./docker-compose-crond.yml -Update -DestinationPath dist/tm-csv-connector.zip
+    Compress-Archive -Path ./.env, ./docker-compose.yml -Update -DestinationPath dist/tm-csv-connector.zip
 }
 finally {
     Remove-Item .env -Force

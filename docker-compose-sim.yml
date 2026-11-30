@@ -1,5 +1,4 @@
 services:
-  # this is used for for rsync file transfer of leaderboard html files, not part of tm-csv-connector core functionality
   app:
     environment:
       - TM_CSV_CONNECTOR_PORT=${TM_CSV_CONNECTOR_PORT}

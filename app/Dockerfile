@@ -25,7 +25,7 @@ COPY client.my.cnf /home/appuser/.my.cnf
 #   and https://github.com/gliderlabs/docker-alpine/issues/181#issuecomment-348608168
 RUN apk add --no-cache \
         mariadb-connector-c-dev \
-        bash rsync openssh-client-default \
+        bash \
     && apk add --no-cache --virtual .build-deps \
         build-base \
         mariadb-dev \
